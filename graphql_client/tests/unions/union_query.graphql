@@ -41,3 +41,17 @@ query FragmentAndMoreOnUnion {
     }
   }
 }
+
+fragment PersonFirstName on Person {
+  firstName
+}
+
+query FragmentsOnSameType {
+  names {
+    __typename
+    ...PersonFirstName
+    ... on Person {
+      lastName
+    }
+  }
+}

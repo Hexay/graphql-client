@@ -27,6 +27,14 @@ pub struct FragmentOnUnion;
 )]
 pub struct FragmentAndMoreOnUnion;
 
+#[derive(GraphQLQuery)]
+#[graphql(
+    query_path = "tests/unions/union_query.graphql",
+    schema_path = "tests/unions/union_schema.graphql",
+    response_derives = "Debug, PartialEq, Eq"
+)]
+pub struct FragmentsOnSameType;
+
 #[test]
 fn union_query_deserialization() {
     let response_data: union_query::ResponseData = serde_json::from_str(RESPONSE).unwrap();
@@ -123,4 +131,20 @@ fn fragment_and_more_on_union() {
     };
 
     assert_eq!(response_data, expected);
+}
+
+#[test]
+fn fragments_on_same_type() {
+    use fragments_on_same_type::*;
+
+    let response_data: ResponseData = serde_json::from_str(RESPONSE).unwrap();
+    assert_eq!(
+        response_data.names.unwrap()[0],
+        FragmentsOnSameTypeNames::Person(FragmentsOnSameTypeNamesOnPerson {
+            person_first_name: PersonFirstName {
+                first_name: "Audrey".to_string(),
+            },
+            last_name: Some("Lorde".to_string()),
+        })
+    );
 }
