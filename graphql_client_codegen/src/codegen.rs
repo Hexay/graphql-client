@@ -324,8 +324,7 @@ fn render_enum_literal(
     let normalization = options.normalization();
     let enum_name = normalization.enum_name(&query.schema.get_enum(enum_id).name);
     let enum_ident = Ident::new(&enum_name, Span::call_site());
-    let safe_variant = shared::keyword_replace(variant);
-    let variant_name = normalization.enum_variant(safe_variant.as_ref());
+    let variant_name = shared::keyword_replace(normalization.enum_variant(variant));
     let variant_ident = Ident::new(&variant_name, Span::call_site());
 
     quote!(#enum_ident::#variant_ident)
@@ -343,12 +342,14 @@ where
     T::Value: quote::ToTokens,
 {
     let input = query.schema.get_input(input_id);
-    let constructor = Ident::new(&input.name, Span::call_site());
+    let constructor = shared::keyword_replace(options.normalization().input_name(&input.name));
+    let constructor = Ident::new(&constructor, Span::call_site());
     let fields: Vec<TokenStream> = input
         .fields
         .iter()
         .map(|(name, r#type)| {
-            let field_name = Ident::new(name, Span::call_site());
+            let field_name = shared::keyword_replace(name.to_snake_case());
+            let field_name = Ident::new(&field_name, Span::call_site());
             let provided_value = object_map.get(name);
             match provided_value {
                 Some(default_value) => {

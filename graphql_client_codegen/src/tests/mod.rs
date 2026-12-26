@@ -43,6 +43,22 @@ fn schema_with_keywords_works() {
 }
 
 #[test]
+fn normalized_keywords_and_default_objects_parse() {
+    let query = include_str!("normalized_keywords_query.graphql");
+    let schema_path = build_schema_path("normalized_keywords_schema.graphql");
+
+    let mut options = GraphQLClientCodegenOptions::new(CodegenMode::Cli);
+    options.set_normalization(crate::normalization::Normalization::Rust);
+
+    let tokens = generate_module_token_stream_from_string(query, &schema_path, options).unwrap();
+    let code = tokens.to_string();
+    syn::parse2::<syn::File>(tokens).unwrap_or_else(|e| panic!("{}: {}", e, code));
+
+    assert!(code.contains("Self_"));
+    assert!(code.contains("LinkFilter { is_open : Some (true) , type_ : Some ("));
+}
+
+#[test]
 fn blended_custom_types_works() {
     let query_string = KEYWORDS_QUERY;
     let schema_path = build_schema_path(KEYWORDS_SCHEMA_PATH);

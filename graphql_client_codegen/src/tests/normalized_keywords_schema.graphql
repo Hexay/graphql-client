@@ -1,0 +1,17 @@
+schema {
+  query: Query
+}
+
+type Query {
+  find(filter: link_filter): LinkTarget!
+}
+
+enum LinkTarget {
+  SELF
+  BLANK
+}
+
+input link_filter {
+  isOpen: Boolean
+  type: String
+}

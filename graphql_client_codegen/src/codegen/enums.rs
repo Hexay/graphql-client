@@ -33,8 +33,7 @@ pub(super) fn generate_enum_definitions<'a, 'schema: 'a>(
             .variants
             .iter()
             .map(|v| {
-                let safe_name = super::shared::keyword_replace(v.as_str());
-                let name = normalization.enum_variant(safe_name.as_ref());
+                let name = super::shared::keyword_replace(normalization.enum_variant(v));
                 let name = Ident::new(&name, Span::call_site());
 
                 quote!(#name)
@@ -47,8 +46,7 @@ pub(super) fn generate_enum_definitions<'a, 'schema: 'a>(
             .variants
             .iter()
             .map(|v| {
-                let safe_name = super::shared::keyword_replace(v);
-                let name = normalization.enum_variant(safe_name.as_ref());
+                let name = super::shared::keyword_replace(normalization.enum_variant(v));
                 let v = Ident::new(&name, Span::call_site());
 
                 quote!(#name_ident::#v)

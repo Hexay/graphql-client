@@ -1,0 +1,3 @@
+query Find($filter: link_filter = { isOpen: true, type: "a" }) {
+  find(filter: $filter)
+}
